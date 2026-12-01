@@ -60,7 +60,7 @@ module.exports = function registerAuthRoutes(app) {
       text: `Welcome to Fan Hub Plus! Your verification code is ${code}. It expires in 10 minutes.`
     });
     req.session.pendingLoginMailSent = mail.ok;
-    req.session.pendingLoginDevCode = mail.ok ? null : code;
+    req.session.pendingLoginDevCode = null;
 
     res.redirect('/login/verify');
   });
@@ -91,7 +91,7 @@ module.exports = function registerAuthRoutes(app) {
       text: `Your Fan Hub Plus login code is ${code}. It expires in 10 minutes.`
     });
     req.session.pendingLoginMailSent = mail.ok;
-    req.session.pendingLoginDevCode = mail.ok ? null : code;
+    req.session.pendingLoginDevCode = null;
 
     res.redirect('/login/verify');
   });
@@ -147,8 +147,8 @@ module.exports = function registerAuthRoutes(app) {
       text: `Your Fan Hub Plus login code is ${code}. It expires in 10 minutes.`
     });
     req.session.pendingLoginMailSent = mail.ok;
-    req.session.pendingLoginDevCode = mail.ok ? null : code;
-    req.session.flash = { type: 'success', text: mail.ok ? 'A new code has been emailed to you.' : 'A new code was generated.' };
+    req.session.pendingLoginDevCode = null;
+    req.session.flash = { type: 'success', text: mail.ok ? 'A new code has been emailed to you.' : 'Email delivery failed. Please try again later.' };
     res.redirect('/login/verify');
   });
 
@@ -185,7 +185,7 @@ module.exports = function registerAuthRoutes(app) {
     if (mail.ok) {
       return res.render('auth/forgotPassword', { resetLink: null, mailSent: true });
     }
-    res.render('auth/forgotPassword', { resetLink: resetPath, mailSent: false });
+    res.render('auth/forgotPassword', { resetLink: null, mailSent: false });
   });
 
   app.get('/reset-password/:token', redirectIfAuthed, (req, res) => {
