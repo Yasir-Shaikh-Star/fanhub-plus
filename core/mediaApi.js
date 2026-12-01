@@ -25,7 +25,7 @@ function getJson(url, headers = {}) {
       res.on('data', (chunk) => { body += chunk; });
       res.on('end', () => {
         if (res.statusCode < 200 || res.statusCode >= 300) {
-          reject(new Error(`Upstream ${res.statusCode}: ${body.slice(0, 200)}`));
+          reject(new Error(`Upstream HTTP ${res.statusCode}`));
           return;
         }
         try {
@@ -122,7 +122,7 @@ async function searchCategoryPhotos(query, count = 8) {
     pexels = await searchPexelsPhotos(query, count);
   } catch {
   }
-  return [...unsplash, ...pexels];
+  return [...new Map([...unsplash, ...pexels].map(p => [p.url, p])).values()].slice(0, count);
 }
 
 async function getOmdbMovie(titleOrId) {
@@ -134,9 +134,12 @@ async function getOmdbMovie(titleOrId) {
 
   const isImdbId = /^tt\d+$/i.test(titleOrId);
   const param = isImdbId ? `i=${encodeURIComponent(titleOrId)}` : `t=${encodeURIComponent(titleOrId)}`;
-  const url = `https://www.omdbapi.com/?${param}&apikey=${key}`;
+  const url = `https://www.omdbapi.com/?${param}&apikey=${encodeURIComponent(key)}`;
   const data = await getJson(url);
-  if (data.Response === 'False') return null;
+  if (data.Response === 'False') {
+    if (/not found/i.test(data.Error || '')) return null;
+    throw new Error('OMDb rejected the request; check key or quota');
+  }
   const result = {
     title: data.Title,
     year: data.Year,
