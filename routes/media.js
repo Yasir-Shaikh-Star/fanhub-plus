@@ -10,7 +10,7 @@ module.exports = function registerMediaRoutes(app) {
         : await searchUnsplashPhotos(q, Math.min(Number(req.query.count) || 6, 12));
       res.json({ photos });
     } catch (err) {
-      res.status(502).json({ error: 'photo lookup failed', detail: err.message, photos: [] });
+      res.status(502).json({ error: 'photo lookup failed', photos: [] });
     }
   });
 
@@ -20,7 +20,7 @@ module.exports = function registerMediaRoutes(app) {
       const videos = await searchPexelsVideos(q, Math.min(Number(req.query.count) || 3, 5));
       res.json({ videos });
     } catch (err) {
-      res.status(502).json({ error: 'video lookup failed', detail: err.message, videos: [] });
+      res.status(502).json({ error: 'video lookup failed', videos: [] });
     }
   });
 
@@ -32,7 +32,7 @@ module.exports = function registerMediaRoutes(app) {
       if (!movie) return res.status(404).json({ error: 'not found' });
       res.json({ movie });
     } catch (err) {
-      res.status(502).json({ error: 'movie lookup failed', detail: err.message });
+      res.status(502).json({ error: 'movie lookup failed' });
     }
   });
 };
