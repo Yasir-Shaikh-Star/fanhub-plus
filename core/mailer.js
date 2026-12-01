@@ -25,6 +25,7 @@ function postJson(hostname, urlPath, headers, body) {
       }
     );
     req.on('error', (err) => resolve({ ok: false, status: 0, body: String(err && err.message || err) }));
+    req.setTimeout(8000, () => req.destroy(new Error('Mail request timed out')));
     req.write(data);
     req.end();
   });
@@ -34,7 +35,7 @@ async function sendEmail({ to, subject, html, text }) {
   const brevoKey = process.env.BREVO_API_KEY;
   const resendKey = process.env.RESEND_API_KEY;
 
-  if (brevoKey) {
+  if (brevoKey && process.env.BREVO_SENDER_EMAIL) {
     const senderEmail = process.env.BREVO_SENDER_EMAIL;
     if (!senderEmail) {
       console.error('[mailer] BREVO_API_KEY is set but BREVO_SENDER_EMAIL is missing.');
@@ -48,8 +49,8 @@ async function sendEmail({ to, subject, html, text }) {
       textContent: text || undefined
     });
     if (result.ok) return { ok: true, provider: 'brevo' };
-    console.error('[mailer] Brevo send failed:', result.status, result.body);
-    return { ok: false, reason: 'send_failed', provider: 'brevo' };
+    console.error('[mailer] Brevo send failed:', result.status);
+    if (!resendKey || ![401, 403, 429].includes(result.status)) return { ok: false, reason: 'send_failed', provider: 'brevo' };
   }
 
   if (resendKey) {
@@ -62,7 +63,7 @@ async function sendEmail({ to, subject, html, text }) {
       text: text || undefined
     });
     if (result.ok) return { ok: true, provider: 'resend' };
-    console.error('[mailer] Resend send failed:', result.status, result.body);
+    console.error('[mailer] Resend send failed:', result.status);
     return { ok: false, reason: 'send_failed', provider: 'resend' };
   }
 
